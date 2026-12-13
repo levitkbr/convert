@@ -1,4 +1,4 @@
-export type ConversionStatus = 'idle' | 'converting' | 'done' | 'error';
+export type ConversionStatus = 'idle' | 'converting' | 'done' | 'error' | 'unsupported';
 
 export interface QueueItem {
   id: string;
@@ -9,14 +9,6 @@ export interface QueueItem {
   outputUrl?: string;
 }
 
-export function getOutputOptions(filename: string): string[] {
-  const ext = filename.split('.').pop()?.toLowerCase() ?? '';
-
-  if (['png', 'jpg', 'jpeg', 'webp', 'heic'].includes(ext)) {
-    return ['jpg', 'png', 'webp', 'pdf'].filter((f) => f !== ext);
-  }
-  if (['mp4', 'mov', 'mkv', 'webm'].includes(ext)) {
-    return ['mp4', 'mp3', 'wav', 'gif'].filter((f) => f !== ext);
-  }
-  return ['zip'];
+export interface EngineModule {
+  convert: (file: File, targetFormat: string) => Promise<Blob>;
 }
