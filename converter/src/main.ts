@@ -5,6 +5,8 @@ import type { EngineModule, QueueItem } from './types';
 // Vite-friendly lazy loader map (add new engines here as you build them)
 const ENGINE_LOADERS: Partial<Record<EngineId, () => Promise<EngineModule>>> = {
   canvas: () => import('./engines/canvas'),
+  ffmpegAudio: () => import('./engines/ffmpeg-audio'),
+  ffmpegVideo: () => import('./engines/ffmpeg-video'),
 };
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
@@ -81,9 +83,9 @@ window.addEventListener('paste', (e: ClipboardEvent) => {
 
 // --- Preview Modal ---
 
-function openPreview(file: File) {
+function openPreview(file: Blob, title: string, autoplay = false) {
   cleanupPreview();
-  previewTitle.textContent = file.name;
+  previewTitle.textContent = title;
 
   const url = URL.createObjectURL(file);
   activePreviewUrl = url;
@@ -98,14 +100,18 @@ function openPreview(file: File) {
     const video = document.createElement('video');
     video.src = url;
     video.controls = true;
+    video.autoplay = autoplay;
     video.style.maxWidth = '80vw';
     video.style.maxHeight = '70vh';
     previewBody.appendChild(video);
+    if (autoplay) video.play().catch(() => {});
   } else if (file.type.startsWith('audio/')) {
     const audio = document.createElement('audio');
     audio.src = url;
     audio.controls = true;
+    audio.autoplay = autoplay;
     previewBody.appendChild(audio);
+    if (autoplay) audio.play().catch(() => {});
   } else if (file.type === 'application/pdf') {
     const iframe = document.createElement('iframe');
     iframe.src = url;
@@ -179,7 +185,7 @@ function renderFileList() {
     const previewBtn = document.createElement('button');
     previewBtn.type = 'button';
     previewBtn.textContent = 'Preview';
-    previewBtn.addEventListener('click', () => openPreview(item.file));
+    previewBtn.addEventListener('click', () => openPreview(item.file, item.file.name));
 
     // 3. Output format dropdown
     const select = document.createElement('select');
@@ -265,6 +271,20 @@ async function startConversion(item: QueueItem) {
     item.outputUrl = URL.createObjectURL(outputBlob);
     item.progress = 100;
     item.status = 'done';
+
+    renderFileList();
+
+    const outName = `${item.file.name.replace(/\.[^.]+$/, '')}.${item.targetFormat}`;
+
+    // Trigger download immediately
+    const a = document.createElement('a');
+    a.href = item.outputUrl;
+    a.download = outName;
+    a.click();
+
+    // Open preview and start playing
+    openPreview(outputBlob, outName, true);
+    return;
   } catch (err) {
     console.error(err);
     item.status = 'error';

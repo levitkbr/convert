@@ -3,7 +3,8 @@ export type EngineId =
   | 'pdf-lib'
   | 'sheetjs'
   | 'magick-wasm'
-  | 'ffmpeg-wasm'
+  | 'ffmpegVideo'
+  | 'ffmpegAudio'
   | '7z-wasm';
 
 interface ConversionRule {
@@ -40,12 +41,12 @@ export const CONVERSION_RULES: ConversionRule[] = [
     outputs: ['jpg', 'png', 'webp', 'pdf'],
   },
   {
-    engine: 'ffmpeg-wasm',
+    engine: 'ffmpegVideo',
     inputs: ['mp4', 'mov', 'mkv', 'webm', 'avi'],
     outputs: ['mp4', 'mp3', 'wav', 'gif'],
   },
   {
-    engine: 'ffmpeg-wasm',
+    engine: 'ffmpegAudio',
     inputs: ['m4a', 'wav', 'flac', 'ogg', 'mp3'],
     outputs: ['mp3', 'wav', 'ogg'],
   },
