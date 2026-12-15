@@ -18,7 +18,7 @@ async function ensureLoaded() {
   await loadPromise;
 }
 
-export async function convert(file: File, outtype: string, quality = 0.8): Promise<Blob> {
+export async function convert(file: File, outtype: string, _quality = 0.8): Promise<Blob> {
   await ensureLoaded();
 
   const id = crypto.randomUUID();
